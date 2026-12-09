@@ -50,6 +50,10 @@ tools you don't have, and re-running it is safe.
 - **Linux — Cinnamon / GNOME Terminal:** block cursor, Solarized Light terminal
   theme, 80×44 window, focus-follows-mouse + auto-raise, Caps Lock → Control,
   and a few `<Super>` window keybindings.
+- **Linux — Nemo:** an "Open in qView" action for a selected folder or image,
+  bound to Super+Alt+Q (`.local/share/nemo/actions/qview.nemo_action`,
+  `.config/nemo/accels`). A running Nemo is quit first so it can't overwrite
+  the accels file on exit. `qview` must be on the desktop session's `PATH`.
 - **Raspberry Pi — labwc:** focus-follows-mouse + raise-on-focus in `rc.xml`,
   Caps Lock → Control in `environment` (seeded from the system defaults, then
   patched in place).

@@ -1,8 +1,8 @@
 [Nemo Action]
 Active=true
-Name=Open in qView
-Comment=Open selected image with qView
-Exec=/home/beaty/.local/share/nemo/actions/qview-helper.sh "%F"
+Name=Open in _qView
+Comment=Open selected folder or image(s) with qView
+Exec=qview %F
 Icon-Name=qview
 Selection=s
-Extensions=any;
+Extensions=dir;png;jpg;jpeg;gif;webp;bmp;

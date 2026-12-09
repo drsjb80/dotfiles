@@ -243,6 +243,22 @@ function userChrome () {
     done
 }
 
+# Nemo writes ~/.config/nemo/accels back out when it exits, so a running
+# Nemo would overwrite the qView hotkey that DotFiles is about to install.
+# Quit it first; it reads the new accels and actions the next time it opens.
+function QuitNemo () {
+    command -v nemo > /dev/null 2>&1 || return 0
+    pgrep -x nemo > /dev/null 2>&1 || return 0
+    echo "quitting Nemo so it picks up the new accels and actions"
+    nemo -q
+    sleep 1
+}
+
+if [[ $(uname) == Linux ]]
+then
+    QuitNemo
+fi
+
 DotFiles
 GitHooks
 
