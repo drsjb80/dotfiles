@@ -4,9 +4,6 @@ if [[ "$BASH_PROFILE" == "YES" ]]; then return; fi
 BASH_PROFILE=YES
 echo "Starting in .bash_profile"
 
-# shellcheck source=/Users/stevebeaty/.bashrc
-if [[ -e ~/.bashrc ]]; then . ~/.bashrc; fi
-
 umask 077
 
 export PS1='\u@\h->\W\$ '
@@ -85,11 +82,9 @@ do
     fi
 done
 
-if [[ -x "$(command -v rbenv)" ]]
-then
-    eval "$(rbenv init -)"
-fi
-
-. "$HOME/.cargo/env"
+# Load .bashrc last: PATH is rebuilt from scratch above, so anything
+# .bashrc adds (~/.local/bin, cargo, rbenv) must come after that.
+# shellcheck source=/Users/stevebeaty/.bashrc
+if [[ -e ~/.bashrc ]]; then . ~/.bashrc; fi
 
 echo "Done with .bash_profile"
