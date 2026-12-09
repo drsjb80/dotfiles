@@ -28,8 +28,16 @@ function ifvenv () {
     fi
 }
 
+# "$*" lets `cd My Folder` work without quotes.  A bare `cd` must not pass
+# "$*" (an empty string is not home), and a failed cd must stop here rather
+# than list and venv-check the directory we are still in.
 function cd () {
-    builtin cd "$*"
+    if [[ $# == 0 ]]
+    then
+        builtin cd || return
+    else
+        builtin cd "$*" || return
+    fi
     ifvenv
     lshelper .
 }
@@ -38,7 +46,7 @@ function pd () {
     then
         popd || return
     else
-        pushd "$*"
+        pushd "$*" || return
         ifvenv
     fi
 }
