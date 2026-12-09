@@ -1,4 +1,0 @@
-#! /usr/bin/env bash
-
-mkdir "${1%%.zip}"
-/usr/bin/unzip -d "${1%%.zip}" "$1"

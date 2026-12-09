@@ -1,0 +1,6 @@
+#! /usr/bin/env bash
+# unzipd foo.zip: extract foo.zip into a new foo/ directory.
+# (Named unzipd so it doesn't shadow the real unzip, which scripts call with options.)
+
+mkdir "${1%%.zip}"
+/usr/bin/unzip -d "${1%%.zip}" "$1"
