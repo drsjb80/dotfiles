@@ -40,7 +40,6 @@ map	_	:%s/.//g
 map	q	:q
 map	v	i?\<A\>"add@a
 map U   :set ff=unix|update
-map  1G!Gxmllint --format -
 abb	gua	guarantee
 abb sop System.out.println
 " Uncomment the following to have Vim jump to the last position when

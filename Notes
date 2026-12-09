@@ -1,3 +1,11 @@
 dconf watch /
 
 dconf dump /org/cinnamon/
+
+https://firefox-source-docs.mozilla.org/devtools-user/browser_console/index.html
+
+${a%%/*} -- directory
+${a##*/} -- file
+${a##*.} -- suffix
+
+According to a survey by Digital Guardian, the average person uses their email address to create about 130 accounts. But most people don't make that many unique passwords. Instead, over half of account creators reuse passwords for several accounts.
