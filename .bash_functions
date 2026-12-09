@@ -124,12 +124,69 @@ function md { showdown makehtml -i "$1" -o "${1%%.md}".html -c tables; }
 function gifinfo () { giftopnm -verbose "$@" > /dev/null; }
 function jpginfo () { djpeg -fast -gif "$@" | giftopnm -verbose > /dev/null; }
 
+# Scale images to JPEG with macOS sips: half [percent%] <files...>
+# The percent defaults to 50%. The result is written next to each file as
+# <name>.jpg, or <name>-<percent>.jpg if that would overwrite the original.
+function half () {
+    local percent=50
+    if [[ "${1:-}" =~ ^([0-9]+)%$ ]]
+    then
+        percent="${BASH_REMATCH[1]}"
+        shift
+    fi
+
+    if [[ $# -eq 0 || "${percent}" -eq 0 ]]
+    then
+        echo "Usage: half [percent%] <files...>"
+        echo "Example: half 50% *.heic"
+        return 1
+    fi
+
+    local file width height longest pixels output
+    for file in "$@"
+    do
+        if [[ ! -f "${file}" ]]
+        then
+            echo "✗ File not found: ${file}"
+            continue
+        fi
+
+        # sips -Z wants the longest side in pixels, not a percentage.
+        width=$(sips -g pixelWidth "${file}" 2>/dev/null | awk '/pixelWidth/ {print $2}')
+        height=$(sips -g pixelHeight "${file}" 2>/dev/null | awk '/pixelHeight/ {print $2}')
+        if [[ -z "${width}" || -z "${height}" ]]
+        then
+            echo "✗ Not an image sips can read: ${file}"
+            continue
+        fi
+        longest=$(( width > height ? width : height ))
+        pixels=$(( longest * percent / 100 ))
+        (( pixels < 1 )) && pixels=1
+
+        output="${file%.*}.jpg"
+        if [[ "${output}" == "${file}" ]]
+        then
+            output="${file%.*}-${percent}.jpg"
+        fi
+
+        if sips -s format jpeg -Z "${pixels}" "${file}" --out "${output}" > /dev/null 2>&1
+        then
+            echo "✓ ${file} → ${output} (${percent}%, ${pixels}px)"
+        else
+            echo "✗ Failed: ${file}"
+        fi
+    done
+}
+
 # --- timers (bell when done) --------------------------------------------------
 function timer   { (sleep $((60 * $*)); echo -ne \\a\\a\\a\\a) & }
 function minutes { (sleep $((60 * $*)); echo -ne \\a\\a\\a\\a) & }
 function seconds { (sleep "$@"; echo -ne \\a\\a\\a\\a) & }
 
 # --- misc ---------------------------------------------------------------------
+# what is listening on a TCP port: port 8080
+function port () { lsof -nP -iTCP:"${1}" -sTCP:LISTEN 2> /dev/null ; }
+
 function sc () {
     /Users/stevebeaty/src/schemacrawler-16.10.1-distribution/_schemacrawler/schemacrawler.sh --no-info --command=schema --database="$1" --info-level=standard --server=sqlite --output-format=png --output-file=schema.png
 }

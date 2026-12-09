@@ -25,6 +25,7 @@ alias green="find . -name '*.gif' -exec dirname '{}' ';' | uniq | xargs ~/bin/fi
 alias rmnonimage='rm $(file * | grep -v image | sed -e "s/:.*//")'
 alias rmhtml='rm $(file * | grep HTML | sed -e "s/:.*//")'
 alias rmthumbs="find . -name '*._img*' -print -exec rm '{}' ';'"
+alias rmdups='fdupes -rdN'   # delete duplicate files, keeping the first
 
 # --- git ---
 alias git-color='git -c color.ui=always'
