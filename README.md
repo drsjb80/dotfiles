@@ -7,55 +7,46 @@ a Raspberry Pi running labwc/Wayland.
 
 ## Install model
 
-This repo is checked out **with `$HOME` as its working tree** — the files live
-directly where they belong (`~/.bashrc`, `~/bin/*`, `~/.vimrc`, …). There is
-**no symlink or copy step** for the dotfiles themselves. Installing is just:
+There is no clone. Download the current `main` branch as a tarball into a
+temporary directory and run `fix.sh` from there. It **copies** every file to
+the same place under `~` (`~/.bashrc`, `~/bin/*`, `~/.vimrc`, …), never
+hard-linking, then applies the settings that can't live in a plain file.
 
-1. point a git working tree at `$HOME`, then
-2. run `fix.sh` to apply the settings that can't live in a tracked file
-   (desktop/terminal gsettings, labwc config, macOS key remap, browser
-   `userChrome.css`).
+## Install or update
 
-## Installing on a new machine
-
-You can't `git clone` into a non-empty directory, so initialise the working
-tree in place instead:
+The same command installs on a new machine and updates an existing one:
 
 ```bash
-cd ~
-git init -b main
-git remote add origin https://github.com/drsjb80/dotfiles.git
-git fetch --depth 1 origin
-git reset --hard origin/main                 # writes the files into ~
-git branch --set-upstream-to=origin/main main
-```
-
-> **Heads up:** `git reset --hard` overwrites any existing files that collide
-> with tracked ones (`.bashrc`, `.vimrc`, …) — that's the intent on a fresh
-> machine. Back up anything in `~` you want to keep first.
-
-Then apply the settings and reload your shell:
-
-```bash
-~/fix.sh
+tmp="$(mktemp -d)" &&
+curl -fsSL https://github.com/drsjb80/dotfiles/archive/refs/heads/main.tar.gz |
+  tar -xz -C "$tmp" &&
+bash "$tmp/dotfiles-main/fix.sh"
+rm -rf "$tmp"
 source ~/.bashrc      # or just open a new terminal
 ```
 
-## Keeping `git status` sane
+Run it again whenever this repo changes. It installs only what has been
+**pushed** to GitHub, so push first.
 
-Because `$HOME` is the working tree, `git status` would otherwise list every
-file in your home directory as untracked. Tell this clone to show only tracked
-files:
+> **Your local edits are kept.** Before replacing a file that differs from the
+> repo's version, `fix.sh` saves the old one under
+> `~/.dotfiles-backup/<date-time>/` and says so. Compare, and move anything
+> worth keeping into the repo (or into `~/.bashrc_private`, below).
 
-```bash
-git config --local status.showUntrackedFiles no
-```
+To change the dotfiles, edit them in a normal clone (for example
+`~/src/dotfiles`), push, then rerun the command above. Running
+`bash fix.sh` from inside that clone works too.
 
 ## What `fix.sh` does
 
 Everything in `fix.sh` is guarded and idempotent: it no-ops the settings for
 tools you don't have, and re-running it is safe.
 
+- **Dotfiles:** copies every file in the repo (except `fix.sh` and this
+  README) to the same path under `~`, backing up any it replaces that differ.
+- **Git:** the large-file pre-commit hook lands in `~/.githooks/pre-commit`,
+  and `git config --global core.hooksPath ~/.githooks` makes every repo use
+  it (it prompts before committing any file over 64K).
 - **Linux — Cinnamon / GNOME Terminal:** block cursor, Solarized Light terminal
   theme, 80×44 window, focus-follows-mouse + auto-raise, Caps Lock → Control,
   and a few `<Super>` window keybindings.
@@ -67,14 +58,6 @@ tools you don't have, and re-running it is safe.
 - **Firefox / Thunderbird:** copies `userChrome.css` / `TBuserChrome.css` into
   each profile's `chrome/` directory and sets a couple of related prefs.
 
-## Updating later
-
-```bash
-cd ~
-git pull
-~/fix.sh      # only if settings changed
-```
-
 ## Notable files
 
 | File | What it is |
@@ -84,7 +67,8 @@ git pull
 | `.bash_functions` | all shell functions |
 | `.bash_profile` | login-shell setup |
 | `.vimrc`, `.screenrc`, `.gtkrc-2.0` | editor / tool config |
-| `fix.sh` | applies desktop/terminal settings (see above) |
+| `fix.sh` | installs the files and applies desktop/terminal settings (see above) |
+| `.githooks/pre-commit` | large-file git hook, installed as `~/.githooks/pre-commit` |
 | `userChrome.css`, `TBuserChrome.css` | Firefox / Thunderbird chrome tweaks |
 | `RandomSignature.ini` | copyq command for a random e-mail signature |
 | `bin/` | personal scripts |

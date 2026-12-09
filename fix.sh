@@ -1,19 +1,70 @@
 #! /bin/bash
 #! /bin/bash -x
 
-# Install model: this repo is checked out with $HOME as its working tree (a
-# shallow clone into ~), so .bashrc, bin/*, .config/autostart/* etc. are
-# already in place -- there is no linking step.  This script only (a) applies
-# desktop/terminal settings and (b) copies the few files that must live
-# outside the home tree (browser userChrome.css).
+# Install model: download the repo (see README.md: curl + tar into a temp
+# directory) and run this script from there.  It (a) copies every file into
+# the same place under ~ (backing up anything it replaces that differs),
+# (b) points git at the global hooks in ~/.githooks, (c) applies desktop /
+# terminal settings, and (d) copies browser userChrome.css into profiles.
+# Files are copied, never hard-linked: a hard link silently splits apart
+# when an editor rewrites the file.
 
 # dconf watch /
 
 shopt -s nullglob
 
 # where this repo lives, so we can find files to copy regardless of checkout
-# location (~, ~/src/dotfiles, ...).
+# location (a temp download, ~/src/dotfiles, ...).
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Replaced files that differ from the new version are saved here first.
+BACKUP_DIR="${HOME}/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+
+# install_file SOURCE DEST: copy SOURCE to DEST, backing up a different DEST.
+function install_file () {
+    local source="${1}"
+    local dest="${2}"
+
+    if [[ -e "${dest}" ]] && ! cmp -s "${source}" "${dest}"
+    then
+        local backup="${BACKUP_DIR}/${dest#"${HOME}"/}"
+        mkdir -p "$(dirname "${backup}")"
+        cp -p "${dest}" "${backup}"
+        echo "backed up ${dest} -> ${backup}"
+    fi
+
+    mkdir -p "$(dirname "${dest}")"
+    # Remove first so an old hard link is broken rather than written through.
+    rm -f "${dest}"
+    cp -p "${source}" "${dest}"
+}
+
+# Copy every file in the repo to the same relative path under ~, except the
+# repo's own machinery (this script, the README, git metadata).
+function DotFiles () {
+    if [[ "${DOTFILES}" == "${HOME}" ]]
+    then
+        echo "running from ~ itself; nothing to copy"
+        return 0
+    fi
+
+    local file
+    while IFS= read -r -d '' file
+    do
+        file="${file#./}"
+        case "${file}" in
+            fix.sh|README.md|.git|.git/*) continue ;;
+        esac
+        install_file "${DOTFILES}/${file}" "${HOME}/${file}"
+    done < <(cd "${DOTFILES}" && find . -path ./.git -prune -o -type f -print0)
+}
+
+# Every repo uses the large-file pre-commit hook in ~/.githooks (copied
+# there by DotFiles from .githooks/pre-commit).
+function GitHooks () {
+    command -v git > /dev/null 2>&1 || return 0
+    git config --global core.hooksPath "${HOME}/.githooks"
+}
 
 # Is a gsettings schema installed?  Checks both fixed and relocatable schemas
 # (the terminal Profile schema is relocatable and only appears in the latter).
@@ -181,9 +232,9 @@ function userChrome () {
        FILE="${CHROME}"/userChrome.css
        if [[ "${DIR}" =~ .*[Tt]hunderbird.* ]]
        then
-           cp -f "${DOTFILES}/TBuserChrome.css" "${FILE}"
+           install_file "${DOTFILES}/TBuserChrome.css" "${FILE}"
         else
-           cp -f "${DOTFILES}/userChrome.css" "${FILE}"
+           install_file "${DOTFILES}/userChrome.css" "${FILE}"
 
            STYLE='browser.backspace_action'
            VALUE=2
@@ -191,6 +242,9 @@ function userChrome () {
         fi
     done
 }
+
+DotFiles
+GitHooks
 
 # sigh, see: https://superuser.com/questions/1507251/firefox-has-two-default-profiles-default-release-and-default-which-one-sho
 FF=("${HOME}"/.mozilla/firefox/* "${HOME}"/Library/Application\ Support/Firefox/Profiles/*)
@@ -206,6 +260,11 @@ then
 elif [[ $(uname) == Darwin ]]
 then
     MacSettings
+fi
+
+if [[ -d "${BACKUP_DIR}" ]]
+then
+    echo "Replaced files that had changed are saved in ${BACKUP_DIR}"
 fi
 
 # vim: wm=0
