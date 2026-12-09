@@ -1,11 +1,13 @@
 #! /usr/bin/env bash
-# Pick a random signature from ~/.signatures (one per line) and copy a full
-# sign-off to the clipboard.  Works on macOS (pbcopy) and Linux (wl-copy,
-# xclip, or copyq); falls back to stdout if none of those are available.
+# Pick a random signature from ~/.signatures (one quote per line, separated
+# by lines holding just "%", fortune-style) and copy a full sign-off to the
+# clipboard.  Works on macOS (pbcopy) and Linux (wl-copy, xclip, or copyq);
+# falls back to stdout if none of those are available.
 
 set -euo pipefail
 
-mapfile -t sigs < "${HOME}/.signatures"
+# Skip the "%" separators and blank lines so only real quotes can be picked.
+mapfile -t sigs < <(grep -v -e '^%$' -e '^[[:space:]]*$' "${HOME}/.signatures" || true)
 if [[ ${#sigs[@]} -eq 0 ]]; then
     echo "randomsignature: ${HOME}/.signatures is empty" >&2
     exit 1
