@@ -132,47 +132,17 @@ function WMsettings () {
     done
 }
 
-# Raspberry Pi / labwc (Wayland) equivalents of the Cinnamon gsettings above:
-#   - rc.xml <focus>:   focus-follows-mouse + raise-on-focus (sloppy/auto-raise)
-#   - environment:      Caps Lock becomes another Control key
-# No-op unless labwc is installed.  Both files use the FIRST copy labwc finds,
-# so we seed each from the system default to keep the distro's settings, then
-# patch in place.  Idempotent: re-running does nothing once the values are set.
+# Raspberry Pi / labwc (Wayland) equivalents of the Cinnamon gsettings above.
+# rc.xml (focus-follows-mouse, raise-on-focus, ...) is in the repo and is
+# simply copied over ~/.config/labwc/rc.xml by DotFiles.  Here we only make
+# Caps Lock another Control key in ~/.config/labwc/environment.  labwc uses
+# the FIRST environment file it finds, so seed it from the system default to
+# keep the distro's settings, then patch in place.  No-op unless labwc is
+# installed; idempotent.
 function LabwcSettings () {
     command -v labwc > /dev/null 2>&1 || return 0
 
     mkdir -p ~/.config/labwc
-
-    # --- rc.xml: focus-follows-mouse + raise-on-focus -------------------------
-    RC=~/.config/labwc/rc.xml
-    if [[ ! -e ${RC} ]]
-    then
-        if [[ -e /etc/xdg/labwc/rc.xml ]]
-        then
-            cp /etc/xdg/labwc/rc.xml "${RC}"
-        else
-            printf '<?xml version="1.0"?>\n<labwc_config>\n</labwc_config>\n' > "${RC}"
-        fi
-    fi
-
-    if grep -q '<followMouse>yes</followMouse>' "${RC}" &&
-       grep -q '<raiseOnFocus>yes</raiseOnFocus>' "${RC}"
-    then
-        echo "labwc focus already set in ${RC}"
-    else
-        echo "setting labwc focus in ${RC}"
-
-        FOCUS='  <focus>\n'
-        FOCUS+='    <followMouse>yes</followMouse>\n'
-        FOCUS+='    <followMouseRequiresMovement>no</followMouseRequiresMovement>\n'
-        FOCUS+='    <raiseOnFocus>yes</raiseOnFocus>\n'
-        FOCUS+='  </focus>'
-
-        # drop any existing (partial or stale) <focus> block, then insert ours
-        # just before the closing root tag.
-        sed -i -e '/<focus>/,/<\/focus>/d' "${RC}"
-        sed -i -e "s|</labwc_config>|${FOCUS}\n</labwc_config>|" "${RC}"
-    fi
 
     # --- environment: Caps Lock -> Control ------------------------------------
     ENV=~/.config/labwc/environment
@@ -206,39 +176,43 @@ function MacSettings () {
         > /dev/null
 }
 
-function mozilla_prefs () {
-    if [[ $(grep "${1}" "${2}") == "" ]]
-    then
-        echo 'user_pref("'"${1}"'", "'"${3}"'");' >> "${2}"
-    fi
+# mozilla_pref NAME VALUE USERJS: set NAME to VALUE in the profile's user.js,
+# which Firefox/Thunderbird read at every start (prefs.js is rewritten by the
+# app on exit, so edits there can be lost).  VALUE is written as-is: pass
+# true/false/numbers bare and strings with their own double quotes.
+function mozilla_pref () {
+    local name="${1}" value="${2}" userjs="${3}"
+    touch "${userjs}"
+    # drop any earlier setting of this pref, then add ours
+    grep -v -F "\"${name}\"" "${userjs}" > "${userjs}.tmp"
+    echo "user_pref(\"${name}\", ${value});" >> "${userjs}.tmp"
+    mv "${userjs}.tmp" "${userjs}"
 }
 
+# Only touch real, existing profiles (a directory holding prefs.js): never
+# create a Firefox or Thunderbird profile, or write into the non-profile
+# entries (profiles.ini, Crash Reports, ...) that the globs below also match.
 function userChrome () {
-   for DIR in "${@}"
-   do
-       echo "${DIR}"
+    local DIR USERJS
+    for DIR in "${@}"
+    do
+        [[ -d "${DIR}" && -f "${DIR}/prefs.js" ]] || continue
+        echo "${DIR}"
 
-       CHROME="${DIR}"/chrome
-       mkdir "${CHROME}" 2> /dev/null
+        USERJS="${DIR}/user.js"
 
-       PREFS=${DIR}/prefs.js
-       STYLE='toolkit.legacyUserProfileCustomizations.stylesheets'
-       VALUE=true
+        # load chrome/userChrome.css (needed for the taller theme header)
+        mozilla_pref toolkit.legacyUserProfileCustomizations.stylesheets true "${USERJS}"
+        # always-visible scrollbars rather than GTK overlay ones
+        mozilla_pref widget.gtk.overlay-scrollbars.enabled false "${USERJS}"
 
-       STYLE="widget.gtk.overlay-scrollbars.enabled"
-       VALUE=false
-       mozilla_prefs "${STYLE}" "${PREFS}" "${VALUE}"
-
-       FILE="${CHROME}"/userChrome.css
-       if [[ "${DIR}" =~ .*[Tt]hunderbird.* ]]
-       then
-           install_file "${DOTFILES}/TBuserChrome.css" "${FILE}"
+        if [[ "${DIR}" =~ .*[Tt]hunderbird.* ]]
+        then
+            install_file "${DOTFILES}/TBuserChrome.css" "${DIR}/chrome/userChrome.css"
         else
-           install_file "${DOTFILES}/userChrome.css" "${FILE}"
-
-           STYLE='browser.backspace_action'
-           VALUE=2
-           mozilla_prefs "${STYLE}" "${PREFS}" "${VALUE}"
+            install_file "${DOTFILES}/userChrome.css" "${DIR}/chrome/userChrome.css"
+            # Backspace does nothing (instead of going back a page)
+            mozilla_pref browser.backspace_action 2 "${USERJS}"
         fi
     done
 }

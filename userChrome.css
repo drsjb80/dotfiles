@@ -1,4 +1,5 @@
-/* about:config toolkit.legacyUserProfileCustomizations.stylesheets = true */
+/* Taller toolbar area, so more of the theme image shows.  Needs
+   toolkit.legacyUserProfileCustomizations.stylesheets = true (fix.sh sets it). */
 
 #navigator-toolbox {
   height: 150px !important;
