@@ -11,6 +11,8 @@ export FIGNORE=".DS_Store"
 export GLOBIGNORE=".DS_Store"
 export EDITOR=vi
 export TK_SILENCE_DEPRECATION=1
+# Install Homebrew apps (casks) in my home folder: no admin password needed.
+export HOMEBREW_CASK_OPTS="--appdir=~/Applications"
 
 ARCH=$(/usr/bin/uname -p)
 export ARCH
