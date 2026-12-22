@@ -77,6 +77,7 @@ tools you don't have, and re-running it is safe.
 | `RandomSignature.ini` | copyq command for a random e-mail signature |
 | `bin/` | personal scripts |
 | `.brews` | Homebrew package list |
+| `CLAUDE.md` | Claude Code instructions, installed as `~/CLAUDE.md` |
 
 ## Machine-local overrides
 
