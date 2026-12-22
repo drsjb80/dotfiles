@@ -24,6 +24,7 @@ function ifvenv () {
     if [ -e venv ]
     then
         echo "---- Virtual environment found, activating ----"
+        # shellcheck source=/dev/null
         source venv/bin/activate
     fi
 }

@@ -11,6 +11,7 @@ export BASHRC=YES
 echo "Starting in $(basename "${BASH_SOURCE[0]}")"
 
 # VS Code shell integration
+# shellcheck source=/dev/null
 [[ "$TERM_PROGRAM" == "vscode" ]] && . "$(code --locate-shell-integration-path bash)"
 
 # --- prompt / completion ------------------------------------------------------
@@ -42,7 +43,7 @@ done
 # --- machine-local overrides (not in the repo) --------------------------------
 if [[ -r ${HOME}/.bashrc_private ]]
 then
-# shellcheck source=/Users/stevebeaty/.bashrc_private
+# shellcheck source=/dev/null
     source "${HOME}"/.bashrc_private
 fi
 
@@ -57,12 +58,13 @@ then
 fi
 
 export NVM_DIR="$HOME/.nvm"
-# shellcheck source=/Users/stevebeaty/.nvm/nvm.sh
+# shellcheck source=/dev/null
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"  # This loads nvm
-# shellcheck source=/Users/stevebeaty/.nvm/bash_completion
+# shellcheck source=/dev/null
 [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 # rust / cargo
+# shellcheck source=/dev/null
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
 # user-installed binaries (pipx, pip --user, etc.)

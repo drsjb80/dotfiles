@@ -1,4 +1,4 @@
-#!/usr/bin/env bash -ex
+#!/usr/bin/env bash
 
 ## Uncomment to disable git info
 #POWERLINE_GIT=0
@@ -31,7 +31,8 @@ __powerline() {
         local git_eng="env LANG=C git"   # force git output in English to make our work easier
 
         # get current branch name
-        local ref=$($git_eng symbolic-ref --short HEAD 2>/dev/null)
+        local ref
+        ref=$($git_eng symbolic-ref --short HEAD 2>/dev/null)
 
         if [[ -n "$ref" ]]; then
             # prepend branch symbol
@@ -57,7 +58,7 @@ __powerline() {
         done < <($git_eng status --porcelain --branch 2>/dev/null)  # note the space between the two <
 
         # print the git branch segment without a trailing newline
-        printf " $ref$marks"
+        printf " %s" "$ref$marks"
     }
 
     ps1() {
@@ -80,7 +81,8 @@ __powerline() {
             local git="$COLOR_GIT\${__powerline_git_info}$COLOR_RESET"
         else
             # promptvars is disabled. Avoid creating unnecessary env var.
-            local git="$COLOR_GIT$(__git_info)$COLOR_RESET"
+            local git
+            git="$COLOR_GIT$(__git_info)$COLOR_RESET"
         fi
 
         PS1="$cwd$git$symbol"

@@ -14,6 +14,7 @@ python3
 rbenv
 ruby
 scala
+shellcheck
 sqlite
 transmission-cli
 tre

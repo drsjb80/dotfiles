@@ -86,7 +86,7 @@ done
 
 # Load .bashrc last: PATH is rebuilt from scratch above, so anything
 # .bashrc adds (~/.local/bin, cargo, rbenv) must come after that.
-# shellcheck source=/Users/stevebeaty/.bashrc
+# shellcheck source=SCRIPTDIR/.bashrc
 if [[ -e ~/.bashrc ]]; then . ~/.bashrc; fi
 
 echo "Done with .bash_profile"
