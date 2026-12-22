@@ -42,8 +42,9 @@ To change the dotfiles, edit them in a normal clone (for example
 Everything in `fix.sh` is guarded and idempotent: it no-ops the settings for
 tools you don't have, and re-running it is safe.
 
-- **Dotfiles:** copies every file in the repo (except `fix.sh` and this
-  README) to the same path under `~`, backing up any it replaces that differ.
+- **Dotfiles:** copies every file in the repo (except `fix.sh`, this
+  README, `.gitignore`, and any `.DS_Store`) to the same path under `~`,
+  backing up any it replaces that differ.
 - **Git:** the large-file pre-commit hook lands in `~/.githooks/pre-commit`,
   and `git config --global core.hooksPath ~/.githooks` makes every repo use
   it (it prompts before committing any file over 64K).

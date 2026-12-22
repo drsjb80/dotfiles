@@ -53,7 +53,8 @@ function DotFiles () {
     do
         file="${file#./}"
         case "${file}" in
-            fix.sh|README.md|.git|.git/*) continue ;;
+            # .DS_Store is Finder clutter that appears in a working clone
+            fix.sh|README.md|.gitignore|.git|.git/*|.DS_Store|*/.DS_Store) continue ;;
         esac
         install_file "${DOTFILES}/${file}" "${HOME}/${file}"
     done < <(cd "${DOTFILES}" && find . -path ./.git -prune -o -type f -print0)
