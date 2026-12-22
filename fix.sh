@@ -218,6 +218,43 @@ function userChrome () {
     done
 }
 
+# CopyQ set up to work like Jumpcut: Shift+Alt+V pops up the recent clips at
+# the mouse, picking one pastes it, and only plain text is kept.  This goes
+# through the copyq CLI rather than copying copyq.conf, because a running
+# CopyQ rewrites its config files on exit and they also hold per-machine state
+# (window geometry, tabs).  Commands are matched by name, so re-running
+# replaces them rather than adding duplicates, and other commands are kept.
+# copyq's command line expands backslash escapes, so the script below must
+# not contain any.
+function CopyQSettings () {
+    command -v copyq > /dev/null 2>&1 || return 0
+    # the CopyQ server needs a desktop session to start in
+    if [[ $(uname) == Linux && -z "${DISPLAY}" && -z "${WAYLAND_DISPLAY}" ]]
+    then
+        echo "no desktop session; skipping CopyQ settings"
+        return 0
+    fi
+
+    # --start-server launches CopyQ first if it isn't already running
+    copyq --start-server config maxitems 40 > /dev/null
+    copyq config tray_items 15 > /dev/null
+    copyq config tray_item_paste true > /dev/null
+    copyq config tray_images false > /dev/null
+
+    local import_commands='
+        var path = str(arguments[1]);
+        var file = new File(path);
+        if (!file.openReadOnly()) throw "cannot read " + path;
+        var wanted = importCommands(str(file.readAll()));
+        file.close();
+        var names = wanted.map(function (c) { return c.name; });
+        var kept = commands().filter(function (c) { return -1 === names.indexOf(c.name); });
+        setCommands(kept.concat(wanted));
+    '
+    copyq eval "${import_commands}" "${DOTFILES}/.config/copyq/dotfiles-commands.ini" &&
+        echo "CopyQ: Jumpcut-style popup on Shift+Alt+V, plain text only, 40 clips"
+}
+
 # Nemo writes ~/.config/nemo/accels back out when it exits, so a running
 # Nemo would overwrite the qView hotkey that DotFiles is about to install.
 # Quit it first; it reads the new accels and actions the next time it opens.
@@ -236,6 +273,7 @@ fi
 
 DotFiles
 GitHooks
+CopyQSettings
 
 # sigh, see: https://superuser.com/questions/1507251/firefox-has-two-default-profiles-default-release-and-default-which-one-sho
 FF=("${HOME}"/.mozilla/firefox/* "${HOME}"/Library/Application\ Support/Firefox/Profiles/*)

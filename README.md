@@ -55,6 +55,12 @@ tools you don't have, and re-running it is safe.
   bound to Super+Alt+Q (`.local/share/nemo/actions/qview.nemo_action`,
   `.config/nemo/accels`). A running Nemo is quit first so it can't overwrite
   the accels file on exit. `qview` must be on the desktop session's `PATH`.
+- **CopyQ:** Jumpcut-style setup: Shift+Alt+V pops up the 15 most recent
+  clips at the mouse, and picking one pastes it. History is plain text only,
+  40 clips. Options are set and commands imported (matched by name, so
+  rerunning doesn't duplicate them) through the `copyq` CLI, starting CopyQ
+  if needed; the commands live in `.config/copyq/dotfiles-commands.ini`.
+  Skipped without `copyq` on `PATH` or without a desktop session.
 - **Raspberry Pi — labwc:** focus-follows-mouse + raise-on-focus in `rc.xml`,
   Caps Lock → Control in `environment` (seeded from the system defaults, then
   patched in place).
@@ -75,6 +81,7 @@ tools you don't have, and re-running it is safe.
 | `fix.sh` | installs the files and applies desktop/terminal settings (see above) |
 | `.githooks/pre-commit` | large-file git hook, installed as `~/.githooks/pre-commit` |
 | `userChrome.css`, `TBuserChrome.css` | Firefox / Thunderbird chrome tweaks |
+| `.config/copyq/dotfiles-commands.ini` | CopyQ commands for the Jumpcut-style popup, imported by `fix.sh` |
 | `RandomSignature.ini` | copyq command for a random e-mail signature |
 | `bin/` | personal scripts |
 | `.brews` | Homebrew package list |
