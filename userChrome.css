@@ -1,8 +1,43 @@
-/* Taller toolbar area, so more of the theme image shows.  Needs
-   toolkit.legacyUserProfileCustomizations.stylesheets = true (fix.sh sets it). */
+/*
+ * userChrome.css for both Firefox and Thunderbird
+ *
+ * fix.sh copies this to <profile>/chrome/userChrome.css and turns on the
+ * setting that loads it:
+ *     toolkit.legacyUserProfileCustomizations.stylesheets = true
+ * Restart the app to see changes.
+ *
+ * Each app ignores the other's rules, because the IDs exist in only one of
+ * them.  userChrome is officially unsupported, so if a rule stops applying,
+ * inspect the live UI with the developer tools and update the selector.
+ * Thunderbird selectors last checked against Thunderbird 162 (2026).
+ */
 
+/* Firefox: taller toolbar area, so more of the theme image shows. */
 #navigator-toolbox {
   height: 150px !important;
   max-height: 150px !important;
   min-height: 150px !important;
+}
+
+/*
+ * Thunderbird: taller top bar, for the same reason.  The theme image is drawn
+ * on #navigation-toolbox, which holds this bar and the tabs below it.
+ * min-height rather than height, so the bar can still grow to fit its contents.
+ * The search box and buttons sit at the bottom, as they do in Firefox.
+ */
+#unifiedToolbarContainer {
+  min-height: 7rem !important;
+  align-items: flex-end !important;
+}
+
+/* Keep the close/minimize/zoom buttons at the top corner of the window. */
+#unifiedToolbarContainer .titlebar-buttonbox-container {
+  align-self: flex-start !important;
+  margin-top: 0.5rem !important;
+}
+
+/* Thunderbird only: larger, more readable font.  Without the @-moz-document
+   this would change Firefox's text too. */
+@-moz-document url-prefix("chrome://messenger/") {
+  * { font-size: 11pt !important; }
 }

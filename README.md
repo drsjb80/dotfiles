@@ -66,7 +66,7 @@ tools you don't have, and re-running it is safe.
   patched in place).
 - **macOS:** Caps Lock → Control via `hidutil` (for the current login session;
   add a LaunchAgent to make it survive reboots).
-- **Firefox / Thunderbird:** copies `userChrome.css` / `TBuserChrome.css` into
+- **Firefox / Thunderbird:** copies `userChrome.css` into
   each profile's `chrome/` directory and sets a couple of related prefs.
 
 ## Notable files
@@ -80,7 +80,7 @@ tools you don't have, and re-running it is safe.
 | `.vimrc`, `.screenrc`, `.gtkrc-2.0` | editor / tool config |
 | `fix.sh` | installs the files and applies desktop/terminal settings (see above) |
 | `.githooks/pre-commit` | large-file git hook, installed as `~/.githooks/pre-commit` |
-| `userChrome.css`, `TBuserChrome.css` | Firefox / Thunderbird chrome tweaks |
+| `userChrome.css` | Firefox and Thunderbird chrome tweaks |
 | `.config/copyq/dotfiles-commands.ini` | CopyQ commands for the Jumpcut-style popup, imported by `fix.sh` |
 | `RandomSignature.ini` | copyq command for a random e-mail signature |
 | `bin/` | personal scripts |

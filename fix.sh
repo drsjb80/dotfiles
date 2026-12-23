@@ -207,11 +207,10 @@ function userChrome () {
         # always-visible scrollbars rather than GTK overlay ones
         mozilla_pref widget.gtk.overlay-scrollbars.enabled false "${USERJS}"
 
-        if [[ "${DIR}" =~ .*[Tt]hunderbird.* ]]
+        install_file "${DOTFILES}/userChrome.css" "${DIR}/chrome/userChrome.css"
+
+        if [[ ! "${DIR}" =~ .*[Tt]hunderbird.* ]]
         then
-            install_file "${DOTFILES}/TBuserChrome.css" "${DIR}/chrome/userChrome.css"
-        else
-            install_file "${DOTFILES}/userChrome.css" "${DIR}/chrome/userChrome.css"
             # Backspace does nothing (instead of going back a page)
             mozilla_pref browser.backspace_action 2 "${USERJS}"
         fi
