@@ -192,6 +192,27 @@ function timer   { (sleep $((60 * $*)); echo -ne \\a\\a\\a\\a) & }
 function minutes { (sleep $((60 * $*)); echo -ne \\a\\a\\a\\a) & }
 function seconds { (sleep "$@"; echo -ne \\a\\a\\a\\a) & }
 
+# --- Claude Code --------------------------------------------------------------
+# A bare `claude` continues this directory's last conversation, if there is
+# one.  Anything with arguments (claude mcp, claude "fix this", ...) runs
+# unchanged; `command claude` always starts a new conversation.
+# Checking first beats `claude -c || claude`, which would start a second
+# Claude whenever the first one exits with an error or Ctrl-C.
+function claude () {
+    local dir sessions
+    dir="$(pwd -P)"
+    # Claude Code keeps conversations in a folder named after the directory,
+    # with everything but letters and digits replaced by "-"
+    sessions="${HOME}/.claude/projects/${dir//[^a-zA-Z0-9]/-}"
+
+    if [[ $# -eq 0 ]] && compgen -G "${sessions}/*.jsonl" > /dev/null
+    then
+        command claude --continue
+    else
+        command claude "$@"
+    fi
+}
+
 # --- misc ---------------------------------------------------------------------
 # what is listening on a TCP port: port 8080
 function port () { lsof -nP -iTCP:"${1}" -sTCP:LISTEN 2> /dev/null ; }
