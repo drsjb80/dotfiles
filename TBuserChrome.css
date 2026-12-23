@@ -1,25 +1,26 @@
 /*
- * Thunderbird  userChrome.css
+ * Thunderbird userChrome.css
  *
- * To take effect this file must live at  <profile>/chrome/userChrome.css  and
- * the following must be set in Settings > General > Config Editor (fix.sh's
- * userChrome() does both):
+ * fix.sh copies this to <profile>/chrome/userChrome.css and turns on the
+ * setting that loads it:
  *     toolkit.legacyUserProfileCustomizations.stylesheets = true
+ * Restart Thunderbird to see changes.
  *
- * The Supernova UI (Thunderbird 115+) renamed many selectors, and userChrome
- * is officially unsupported, so if a rule stops applying, inspect the live UI
- * with the Developer Toolbox and update the selector.
- * Last checked against Thunderbird 128 ESR (2025).
+ * userChrome is officially unsupported, so if a rule stops applying, inspect
+ * the live UI with the Developer Toolbox and update the selector.
+ * Selectors last checked against Thunderbird 162 (2026).
  */
-@namespace url(http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul);
 
 /* Larger, more readable font throughout the Thunderbird chrome. */
 * { font-size: 11pt !important; }
 
 /*
- * Optional: force the height of the top toolbar/header area.  The old rule
- * targeted #navigator-toolbox, which does not exist in Thunderbird; the
- * Supernova toolbar is #unifiedToolbarContainer.  Uncomment to use it:
- *
- * #unifiedToolbarContainer { height: 100px !important; }
+ * Taller top bar, so more of the theme image shows.  Thunderbird draws the
+ * image on #navigation-toolbox, which holds this bar and the tabs below it.
+ * min-height rather than height, so the bar can still grow to fit its contents.
+ * The search box and buttons sit at the bottom, as they do in Firefox.
  */
+#unifiedToolbarContainer {
+  min-height: 7rem !important;
+  align-items: flex-end !important;
+}
