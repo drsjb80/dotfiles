@@ -90,7 +90,7 @@ Write code that is easy for students to read and understand. Prefer:
 - Use conventional commit style where appropriate (`feat:`, `fix:`, `test:`,
   `refactor:`)
 - The global pre-commit hook in this repo (`.githooks/pre-commit`) asks before
-  committing any file over 64K
+  committing any file over 256K
 
 ## Memory & Context
 - Save project context, decisions, and non-obvious findings to memory at the

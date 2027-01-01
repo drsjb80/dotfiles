@@ -47,7 +47,7 @@ tools you don't have, and re-running it is safe.
   backing up any it replaces that differ.
 - **Git:** the large-file pre-commit hook lands in `~/.githooks/pre-commit`,
   and `git config --global core.hooksPath ~/.githooks` makes every repo use
-  it (it prompts before committing any file over 64K).
+  it (it prompts before committing any file over 256K).
 - **Linux — Cinnamon / GNOME Terminal:** block cursor, Solarized Light terminal
   theme, 80×44 window, focus-follows-mouse + auto-raise, Caps Lock → Control,
   and a few `<Super>` window keybindings.
